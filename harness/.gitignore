@@ -1,0 +1,8 @@
+private/
+inputs/
+results/
+*.patch
+*.csv
+*.log
+.env*
+__pycache__/

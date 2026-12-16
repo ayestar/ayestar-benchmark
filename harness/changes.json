@@ -1,0 +1,255 @@
+{
+  "amb.patch": {
+    "sha256": "18f2725d82ec9499060f24edce5606d2bc2c0f642ac4e35eb6e9ba5ce660b524",
+    "changes": [
+      {
+        "path": "src/memory_bench/dataset/beam.py",
+        "headers": [
+          "diff --git a/src/memory_bench/dataset/beam.py b/src/memory_bench/dataset/beam.py",
+          "index 07eeba9..e38ea3e 100644",
+          "--- a/src/memory_bench/dataset/beam.py",
+          "+++ b/src/memory_bench/dataset/beam.py"
+        ],
+        "hunks": [
+          [
+            313,
+            "@@ -313,6 +313,8 @@",
+            92,
+            [
+              " ",
+              " ",
+              " ",
+              "+                            messages=[{\"role\":t[\"role\"].lower(), \"content\":self._format_chat([[t]])}",
+              "+                                      for t in chunk_turns],",
+              " ",
+              " ",
+              " "
+            ]
+          ],
+          [
+            746,
+            "@@ -746,7 +748,9 @@",
+            739,
+            [
+              " ",
+              " ",
+              " ",
+              "-",
+              "+            raw = float(result[\"score\"])",
+              "+            if raw not in (0,.5,1):",
+              "+                raise ValueError(\"Invalid rubric score\")",
+              " ",
+              " ",
+              " "
+            ]
+          ],
+          [
+            755,
+            "@@ -755,8 +759,7 @@",
+            739,
+            [
+              " ",
+              " ",
+              " ",
+              "-",
+              "-",
+              "+            raise RuntimeError(\"BEAM judge failed\") from e",
+              " ",
+              " ",
+              " "
+            ]
+          ]
+        ]
+      },
+      {
+        "path": "src/memory_bench/judge.py",
+        "headers": [
+          "diff --git a/src/memory_bench/judge.py b/src/memory_bench/judge.py",
+          "index ac70af4..45ae7c1 100644",
+          "--- a/src/memory_bench/judge.py",
+          "+++ b/src/memory_bench/judge.py"
+        ],
+        "hunks": [
+          [
+            44,
+            "@@ -44,4 +44,6 @@",
+            36,
+            [
+              " ",
+              " ",
+              " ",
+              "-",
+              "+        if type(data.get(\"correct\")) is not bool:",
+              "+            raise ValueError(\"Invalid Boolean verdict\")",
+              "+        return JudgeResult(correct=data[\"correct\"], reason=data[\"reason\"])"
+            ]
+          ]
+        ]
+      },
+      {
+        "path": "src/memory_bench/memory/__init__.py",
+        "headers": [
+          "diff --git a/src/memory_bench/memory/__init__.py b/src/memory_bench/memory/__init__.py",
+          "index 9723ca9..28be049 100644",
+          "--- a/src/memory_bench/memory/__init__.py",
+          "+++ b/src/memory_bench/memory/__init__.py"
+        ],
+        "hunks": [
+          [
+            1,
+            "@@ -1,4 +1,5 @@",
+            null,
+            [
+              " ",
+              "+from .ayestar import AyestarMemoryProvider",
+              " ",
+              " ",
+              " "
+            ]
+          ],
+          [
+            16,
+            "@@ -16,6 +17,7 @@",
+            15,
+            [
+              " ",
+              " ",
+              " ",
+              "+    \"ayestar\": AyestarMemoryProvider,",
+              " ",
+              " ",
+              " "
+            ]
+          ]
+        ]
+      },
+      {
+        "path": "src/memory_bench/memory/ayestar.py",
+        "headers": [
+          "diff --git a/src/memory_bench/memory/ayestar.py b/src/memory_bench/memory/ayestar.py",
+          "new file mode 100644",
+          "index 0000000..f9fbb72",
+          "--- /dev/null",
+          "+++ b/src/memory_bench/memory/ayestar.py",
+          "@@ -0,0 +1,550 @@"
+        ],
+        "hunks": []
+      },
+      {
+        "path": "src/memory_bench/memory/hybrid_search.py",
+        "headers": [
+          "diff --git a/src/memory_bench/memory/hybrid_search.py b/src/memory_bench/memory/hybrid_search.py",
+          "index d0b28e7..1962bb3 100644",
+          "--- a/src/memory_bench/memory/hybrid_search.py",
+          "+++ b/src/memory_bench/memory/hybrid_search.py"
+        ],
+        "hunks": [
+          [
+            3,
+            "@@ -3,7 +3,6 @@",
+            2,
+            [
+              " ",
+              " ",
+              " ",
+              "-",
+              " ",
+              " ",
+              " "
+            ]
+          ],
+          [
+            30,
+            "@@ -30,7 +29,7 @@",
+            18,
+            [
+              " ",
+              " ",
+              " ",
+              "-",
+              "+        self._dense_model = None",
+              " ",
+              " ",
+              " "
+            ]
+          ],
+          [
+            49,
+            "@@ -49,6 +48,7 @@",
+            18,
+            [
+              " ",
+              " ",
+              " ",
+              "+        from sentence_transformers import SentenceTransformer  # lazy: torch is heavy and not needed by other providers",
+              " ",
+              " ",
+              " "
+            ]
+          ]
+        ]
+      },
+      {
+        "path": "src/memory_bench/runner.py",
+        "headers": [
+          "diff --git a/src/memory_bench/runner.py b/src/memory_bench/runner.py",
+          "index 3e341c1..7df5378 100644",
+          "--- a/src/memory_bench/runner.py",
+          "+++ b/src/memory_bench/runner.py"
+        ],
+        "hunks": [
+          [
+            548,
+            "@@ -548,5 +548,7 @@",
+            39,
+            [
+              " ",
+              " ",
+              " ",
+              "-",
+              "+        tmp = path.with_suffix(\".tmp\")",
+              "+        tmp.write_text(json.dumps(d, indent=2))",
+              "+        tmp.replace(path)",
+              " "
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "isolation.patch": {
+    "sha256": "45651b2fbc93ff3f34c7879b31ae26d6a28e3ece580ef045ab532a87a510b63b",
+    "changes": [
+      {
+        "path": "src/memory_bench/runner.py",
+        "headers": [
+          "--- a/src/memory_bench/runner.py",
+          "+++ b/src/memory_bench/runner.py"
+        ],
+        "hunks": [
+          [
+            397,
+            "@@ -397,7 +397,13 @@",
+            null,
+            [
+              " ",
+              " ",
+              " ",
+              "-",
+              "+                # Preserve independent histories when a sibling raises. The final save and",
+              "+                # the next split still require success for every unit.",
+              "+                outcomes = await asyncio.gather(*[run_unit(uid, docs) for uid, docs in docs_by_unit.items()],",
+              "+                                                return_exceptions=True)",
+              "+                for outcome in outcomes:",
+              "+                    if isinstance(outcome, BaseException):",
+              "+                        raise outcome",
+              " ",
+              " ",
+              " "
+            ]
+          ]
+        ]
+      }
+    ]
+  }
+}
